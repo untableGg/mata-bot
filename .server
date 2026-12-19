@@ -1,0 +1,40 @@
+require('dotenv').config();
+const { Telegraf } = require('telegraf');
+
+const bot = new Telegraf(process.env.BOT_TOKEN);
+
+bot.start((ctx)=>{
+  ctx.reply(
+`🔐 BOT OTP SIAP
+
+Cara pakai:
+/otp 628xxxxxx 123456
+
+Contoh:
+/otp 6281234567890 556677`
+  );
+});
+
+bot.command('otp', async (ctx)=>{
+  const args = ctx.message.text.split(' ');
+  if(args.length < 3) return ctx.reply('Format salah!\n/otp nomor otp\nContoh: /otp 62812xxxx 123456');
+  
+  const number = args[1];
+  const otp = args[2];
+  const apikey = process.env.SMS_APIKEY;
+
+  ctx.reply(`⏳ Ngirim OTP ${otp} ke ${number}...`);
+
+  try{
+    const url = `https://api.sms-otp.com/send?apikey=${apikey}&to=${number}&otp=${otp}`;
+    const res = await fetch(url);
+    const result = await res.text();
+    
+    ctx.reply(`✅ Berhasil request:\n${result}`);
+  }catch(e){
+    ctx.reply(`❌ Gagal: ${e.message}`);
+  }
+});
+
+bot.launch();
+console.log("BOT OTP JALAN TANPA WEBAPP");
